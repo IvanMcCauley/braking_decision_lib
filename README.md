@@ -6,7 +6,7 @@
 ![Platform](https://img.shields.io/badge/platform-Ubuntu%20%7C%20WSL2-lightgrey.svg)
 
 
-A small, production-shaped **C++17** library + CLI for basic **longitudinal safety** checks.
+A small, production-style **C++17** library + CLI for basic **longitudinal safety** checks.
 It computes **reaction distance**, **brake distance**, and a simple **“brake now?”** decision with a configurable policy margin.
 
 > Built during an ADAS/Autonomy upskilling sprint with a focus on clean C++, clear units/contracts, and small, testable tools.
