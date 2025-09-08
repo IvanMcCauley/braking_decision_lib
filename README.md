@@ -1,6 +1,12 @@
 # Braking_decision_lib
 
-A small, production shaped **C++17** library + CLI for basic **longitudinal safety** checks.
+![C++17](https://img.shields.io/badge/C++-17-blue.svg)
+![CMake](https://img.shields.io/badge/CMake-≥3.16-brightgreen.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Platform](https://img.shields.io/badge/platform-Ubuntu%20%7C%20WSL2-lightgrey.svg)
+
+
+A small, production-shaped **C++17** library + CLI for basic **longitudinal safety** checks.
 It computes **reaction distance**, **brake distance**, and a simple **“brake now?”** decision with a configurable policy margin.
 
 > Built during an ADAS/Autonomy upskilling sprint with a focus on clean C++, clear units/contracts, and small, testable tools.
@@ -13,7 +19,7 @@ Most autonomy demos show *perception*. This repo shows the **glue** you need bet
 - a **clean C++ API** for stopping‐distance logic,
 - a **CLI** you can script or demo,
 - **tests/fixtures** and **input validation**,
-- a **micro-benchmark** to sanity-check cost.
+- an **optional** micro-benchmark to sanity-check cost.
 
 It’s intentionally small and grounded in physics you can verify.
 
@@ -24,6 +30,9 @@ It’s intentionally small and grounded in physics you can verify.
 - **Reaction distance (m):** $d_r = v \cdot t_r$
 - **Brake distance (m, constant decel):** $d_b = \dfrac{v^2}{2a}$, $a > 0$
 - **Decision with margin $m$:** brake if $\,(d_r + d_b)(1+m) \ge D_{\mathrm{obs}}$.
+
+**Equivalent form used elsewhere in this project: brake if $d_r + d_b \ge D_{\mathrm{obs}}(1-m)$; both are consistent if $m$ is a fraction.**
+
 
 | Symbol            | Meaning                     | Unit  |
 |------------------|-----------------------------|-------|
@@ -44,7 +53,7 @@ It’s intentionally small and grounded in physics you can verify.
 - **CLI** with interactive mode, `--margin` policy knob, and `--csv` batch mode
 - **Input contracts** (asserts in Debug) + **runtime validation/clamping** in the CLI
 - Tiny **assert-based tests** + CSV **fixtures** and a shell test
-- Simple **micro-benchmark** (ns/iter) using `<chrono>`
+- Simple **micro-benchmark** (optional) (ns/iter) using `<chrono>`
 - CMake **install rules** (headers, static lib, CLI)
 
 ---
@@ -109,7 +118,7 @@ g++ -std=c++17 -O3 -DNDEBUG -Wall -Wextra src/braking.cpp app/brake_cli.cpp -Iin
 ```bash
 ./brake_cli --margin 0.20
 ```
-#### CSV mode — read speed,reaction_time,decel,obstacle_distance, write decisions:
+#### CSV mode - read speed,reaction_time,decel,obstacle_distance, write decisions:
 ```bash
 ./brake_cli --csv ./tests/fixtures/data_ok.csv
 ./brake_cli --csv ./tests/fixtures/data_ok.csv --margin 0.15
@@ -132,7 +141,7 @@ speed,reaction_time,decel,obstacle_distance,decision
 ```
 
 #### Example interactive session:
-```java
+```
 Enter speed (m/s): 20
 Enter reaction time (s): 3
 Enter decel magnitude (m/s^2): 10
@@ -218,19 +227,14 @@ bash tests/csv_tests.sh
 
 ---
 
-## Micro-benchmark
+## Micro-benchmark (optional)
 A small bench mark to estimate per-call cost:
 ```bash
 cd build
 cmake .. && make -j bench_braking
 ./bench_braking
 ```
-#### Example (WSL2, g++ -O3 -DNDEBUG):
-```yaml
-Iterations: 1000000
-Total time: 14570 us
-Avg:        14.57 ns/iter
-```
+
 Interpretation: the math is extremely cheap. This is a sanity check that the decision logic isn’t your bottleneck.
 
 ---
@@ -242,7 +246,7 @@ These are deliberate: the goal is a transparent, verifiable core you can wire in
 
 ---
 ## Version & roadmap
-- **Current**: v0.1.0 - C++17 lib + CLI, --margin, --csv, asserts & validation, tests/fixtures, benchmark, install rules.
+- **Current**: C++17 lib + CLI, --margin, --csv, asserts & validation, tests/fixtures, benchmark, install rules.
 - **Next (separate repos)**:
  - ros2_brake_decider - ROS 2 node: sub /ego_speed + /obstacle_distance, pub /brake_cmd (params: reaction_time, decel, safety_margin).
  - longitudinal_1d_sim - tiny 1D point-mass sim to compare theoretical vs actual stopping distance.
@@ -250,12 +254,14 @@ These are deliberate: the goal is a transparent, verifiable core you can wire in
 ---
 
 ## Build notes
-- Headers declare, sources define. Your app includes the header; the build links compiled definitions.
+- Headers declare, sources define. The app includes the header; the build links compiled definitions.
 - -DBRK_STRICT=ON toggles strict builds (treat warnings as errors).
 - Tested on Ubuntu/WSL2 with g++ 11.x and CMake ≥ 3.16.
 
-License
-MIT - see LICENSE 
+---
+
+## License
+MIT - see [LICENSE](LICENSE)
 
 ---
 
