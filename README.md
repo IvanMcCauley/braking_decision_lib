@@ -18,7 +18,7 @@ It computes **reaction distance**, **brake distance**, and a simple **“brake n
 This repo is **Stage 1** of a project during my [ADAS Learning Sprint](https://github.com/IvanMcCauley/Adas_Learning_Sprint):
 
 1. **Braking decision library (C++17) (this repo)** - standalone math + unit tests  
-2. **[ROS 2 integration](https://github.com/IvanMcCauley/ros2_brake_decider/edit/main/README.md)** - parameterized node with pub/sub  
+2. **[ROS 2 integration](https://github.com/IvanMcCauley/ros2_brake_decider)** - parameterized node with pub/sub  
 3. **[1D longitudinal simulation](https://github.com/IvanMcCauley/ros2_brake_validation_sim)** - validate decisions in a simulation
 
 ---
